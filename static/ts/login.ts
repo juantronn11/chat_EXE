@@ -1,7 +1,19 @@
 async function login() {
-  // const input = document.getElementById("username") as HTMLInputElement;
-  // const username = input.value.trim();
-  // ... make API call to log in the user ...
+   const input = document.getElementById("username") as HTMLInputElement;
+   const username = input.value.trim();
+  const response = await fetch("/api/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ username })
+  });
+
+  if (!response.ok) {
+    alert("Couldn't login!");
+  } else {
+    window.location.href = "/chat";
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {

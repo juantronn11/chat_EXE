@@ -9,6 +9,21 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 function login() {
     return __awaiter(this, void 0, void 0, function* () {
+        const input = document.getElementById("username");
+        const username = input.value.trim();
+        const response = yield fetch("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username })
+        });
+        if (!response.ok) {
+            alert("Couldn't login!");
+        }
+        else {
+            window.location.href = "/chat";
+        }
     });
 }
 document.addEventListener("DOMContentLoaded", () => {

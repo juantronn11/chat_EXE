@@ -30,6 +30,9 @@ function sendMessage() {
         if (!message || !username)
             return;
         messageInput.value = "";
+        if (socket) {
+            socket.emit("send_message", { message });
+        }
     });
 }
 document.addEventListener("DOMContentLoaded", () => {
@@ -41,6 +44,10 @@ document.addEventListener("DOMContentLoaded", () => {
         console.error("Socket.io library is not loaded.");
     }
     if (socket) {
+        socket.on("receive_message", (data) => {
+            const isSelf = data.username === window.username;
+            addMessageToChat(data.message, data.username, isSelf);
+        });
     }
 });
 export {};

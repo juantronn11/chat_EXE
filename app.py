@@ -27,16 +27,65 @@ class User(db.Model):
 ### Routes
 
 @app.route('/')
-def main() -> None:
+def main() -> str:
     return render_template('login.html')
 
 @app.route('/chat')
-def chat() -> None:
+def chat() -> str:
     return render_template('chat.html', username=session.get('username'))
 
 ### Endpoints
 
+@app.route("/api/login", methods = ['POST'])
+
+def login():
+    data = request.get_json()
+    username = data['username']
+
+    existing_user = User.query.filter_by(username = username).first()
+    if not existing_user:
+        new_user = User(id=uuid(), username = username)
+        db.session.add(new_user)
+
+        try:
+            db.session.commit()
+        except:
+            db.session.rollback()
+    else:
+        new_user = existing_user
+    
+    session['username'] = username
+    session['user_id'] =  new_user.id
+
+    return jsonify({"ok": True, "message" : "Created user!"})
+
 ### SocketIO Events
+
+@socketio.on('connect')
+def handle_connect():
+    username = session.get('username')
+    if username:
+        print(f'{username} connected')
+        emit('user_connected', {'username': username}, broadcast=True)
+
+@socketio.on('disconnect')
+def handle_disconnect():
+    username = session.get('username')
+    if username:
+        print(f'{username} disconnected')
+        emit('user_disconnected', {'username': username}, broadcast=True)
+
+@socketio.on('send_message')
+def handle_message(data):
+    username = session.get('username')
+    message = data.get('message')
+
+    if username and message:
+        print(f'{username}: {message}')
+        emit('receive_message', {
+            'username': username,
+            'message': message
+        }, broadcast=True)
 
 if __name__ == '__main__':
     db.init_app(app)

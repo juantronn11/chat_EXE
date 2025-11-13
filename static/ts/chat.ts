@@ -41,6 +41,11 @@ async function sendMessage(): Promise<void> {
   messageInput.value = "";
 
   // Send the message to the server
+  //@ts-ignore
+  if (socket) {
+    //@ts-ignore
+    socket.emit("send_message", { message });
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -56,6 +61,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   //@ts-ignore
   if (socket) {
+    // Listen for incoming messages
+    //@ts-ignore
+    socket.on("receive_message", (data: { username: string; message: string }) => {
+      const isSelf = data.username === window.username;
+      addMessageToChat(data.message, data.username, isSelf);
+    });
   }
 });
 
